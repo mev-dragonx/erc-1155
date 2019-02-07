@@ -3,10 +3,9 @@ import * as ethers from 'ethers'
 import { AbstractContract, expect, BigNumber } from './utils'
 import * as utils from './utils'
 
-import { ERC1155Mock } from 'typings/contracts/ERC1155Mock'
+import { ERC1155MetaMintBurnMock } from 'typings/contracts/ERC1155MetaMintBurnMock'
 import { ERC1155ReceiverMock } from 'typings/contracts/ERC1155ReceiverMock'
 import { ERC1155OperatorMock } from 'typings/contracts/ERC1155OperatorMock'
-import { prototype } from 'events';
 
 // init test wallets from package.json mnemonic
 const web3 = (global as any).web3
@@ -32,7 +31,7 @@ const {
 
 contract('ERC1155', (accounts: string[]) => {
 
-  const LARGEVAL = new BigNumber(2).pow(256).sub(2) // 2**256 - 2
+  const MAXVAL = new BigNumber(2).pow(256).sub(1) // 2**256 - 1
   const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000'
 
   let ownerAddress: string
@@ -41,8 +40,8 @@ contract('ERC1155', (accounts: string[]) => {
   let erc1155Abstract: AbstractContract
   let operatorAbstract: AbstractContract
 
-  let erc1155Contract: ERC1155Mock
-  let operatorERC1155Contract: ERC1155Mock
+  let erc1155Contract: ERC1155MetaMintBurnMock
+  let operatorERC1155Contract: ERC1155MetaMintBurnMock
 
 
   // load contract abi and deploy to test server
@@ -51,63 +50,21 @@ contract('ERC1155', (accounts: string[]) => {
     receiverAddress = await receiverWallet.getAddress()
     operatorAddress = await operatorWallet.getAddress()
 
-    erc1155Abstract = await AbstractContract.fromArtifactName('ERC1155Mock')
+    erc1155Abstract = await AbstractContract.fromArtifactName('ERC1155MetaMintBurnMock')
     operatorAbstract = await AbstractContract.fromArtifactName('ERC1155OperatorMock')
   })
 
   // deploy before each test, to reset state of contract
   beforeEach(async () => {
-    erc1155Contract = await erc1155Abstract.deploy(ownerWallet) as ERC1155Mock 
-    operatorERC1155Contract = await erc1155Contract.connect(operatorSigner) as ERC1155Mock
+    erc1155Contract = await erc1155Abstract.deploy(ownerWallet) as ERC1155MetaMintBurnMock 
+    operatorERC1155Contract = await erc1155Contract.connect(operatorSigner) as ERC1155MetaMintBurnMock
   })
-
-  describe('Bitwise functions', () => {
-
-    it('getValueInBin should return expected balance for given types', async () => {
-      let expected = new BigNumber(2).pow(16).sub(2) // 2**16-2
-      let balance = await erc1155Contract.functions.getValueInBin(LARGEVAL.toString(), 15)
-      expect(balance).to.be.eql(expected)
-    })
-
-    it('writeValueInBin should write expected value at given types', async () => {
-      let targetVal  = 666
-      let writtenBin = await erc1155Contract.functions.writeValueInBin(LARGEVAL.toString(), 0, targetVal)
-      let balance = await erc1155Contract.functions.getValueInBin(writtenBin.toString(), 0)
-      expect(balance).to.be.eql(new BigNumber(targetVal))
-    })
-
-    it('writeValueInBin should throw if value is above 2**16-1', async () => {
-      let targetVal  = new BigNumber(2).pow(16)
-      let writtenBin = erc1155Contract.functions.writeValueInBin(LARGEVAL.toString(), 0, targetVal.toString())
-      await expect(writtenBin).to.be.rejected
-    })
-
-    it('getIDBinIndex should return the correct bin and respective index', async () => {
-      const { bin: bin0, index: index0 } = await erc1155Contract.functions.getIDBinIndex(0)
-      expect(bin0).to.be.eql(new BigNumber(0))
-      expect(index0).to.be.eql(new BigNumber(0))
-
-      const { bin: bin6, index: index6 } = await erc1155Contract.functions.getIDBinIndex(6)
-      expect(bin6).to.be.eql(new BigNumber(0))
-      expect(index6).to.be.eql(new BigNumber(6))
-
-      const { bin: bin16, index: index16 } = await erc1155Contract.functions.getIDBinIndex(16)
-      expect(bin16).to.be.eql(new BigNumber(1))
-      expect(index16).to.be.eql(new BigNumber(0))
-
-      const { bin: bin31, index: index31 } = await erc1155Contract.functions.getIDBinIndex(31)
-      expect(bin31).to.be.eql(new BigNumber(1))
-      expect(index31).to.be.eql(new BigNumber(15))
-    })
-
-  })
-
 
   describe('Getter functions', () => {
 
     beforeEach(async () => {
-      await erc1155Contract.functions.mockMint(ownerAddress, 5, 256)
-      await erc1155Contract.functions.mockMint(receiverAddress, 66, 133)
+      await erc1155Contract.functions.mintMock(ownerAddress, 5, 256)
+      await erc1155Contract.functions.mintMock(receiverAddress, 66, 133)
     })
 
     it('balanceOf() should return types balance for queried address', async () => {
@@ -130,7 +87,6 @@ contract('ERC1155', (accounts: string[]) => {
 
   })
 
-
   describe('safeTransferFrom() function', () => {
 
     let receiverContract: ERC1155ReceiverMock
@@ -141,7 +97,7 @@ contract('ERC1155', (accounts: string[]) => {
       receiverContract = await abstract.deploy(ownerWallet) as ERC1155ReceiverMock
       operatorContract = await operatorAbstract.deploy(operatorWallet) as ERC1155OperatorMock
 
-      await erc1155Contract.functions.mockMint(ownerAddress, 0, 256)
+      await erc1155Contract.functions.mintMock(ownerAddress, 0, 256)
     })
 
     it('should be able to transfer if sufficient balance', async () => {
@@ -174,7 +130,7 @@ contract('ERC1155', (accounts: string[]) => {
     })
 
     it('should REVERT if transfer leads to overflow', async () => {
-      await erc1155Contract.functions.mockMint(receiverAddress, 0, 2**16-1)
+      await erc1155Contract.functions.mintMock(receiverAddress, 0, MAXVAL)
       const tx2 = erc1155Contract.functions.safeTransferFrom(ownerAddress, receiverAddress, 0, 1, [])
       await expect(tx2).to.be.rejected
     })
@@ -287,7 +243,7 @@ contract('ERC1155', (accounts: string[]) => {
 
       // Minting enough values for transfer for each types
       for (let i = 0; i < nTokenTypes; i++) {
-        await erc1155Contract.functions.mockMint(ownerAddress, i, nTokensPerType)
+        await erc1155Contract.functions.mintMock(ownerAddress, i, nTokensPerType)
         types.push(i)
         values.push(nTokensPerType)
       }
@@ -337,7 +293,7 @@ contract('ERC1155', (accounts: string[]) => {
     })
 
     it('should REVERT if transfer leads to overflow', async () => {
-      await erc1155Contract.functions.mockMint(receiverAddress, 5, 2**16-1)
+      await erc1155Contract.functions.mintMock(receiverAddress, 5, MAXVAL)
 
       const tx = erc1155Contract.functions.safeBatchTransferFrom(ownerAddress, receiverAddress, [5], [1], [])
       await expect(tx).to.be.rejected
@@ -425,7 +381,7 @@ contract('ERC1155', (accounts: string[]) => {
         // Execute transfer from operator contract
         // @ts-ignore (https://github.com/ethereum-ts/TypeChain/issues/118)
         await operatorContract.functions.safeBatchTransferFrom(erc1155Contract.address, ownerAddress, receiverAddress, types, values, [], 
-          {gasLimit: 1000000} // INCORRECT GAS ESTIMATION
+          {gasLimit: 2000000} // INCORRECT GAS ESTIMATION
         )
 
         // Get logs from internal transaction event
