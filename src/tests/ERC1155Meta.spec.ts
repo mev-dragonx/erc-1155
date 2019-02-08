@@ -164,15 +164,14 @@ contract('ERC1155Meta', (accounts: string[]) => {
 
         it('should call parent function if empty data', async () => {
           let dataUint8 = toUtf8Bytes("")
-          data = '0xebc71fa4' + bigNumberify(dataUint8).toHexString().slice(2)
 
-          // Check if data lelngth is less than 70
-          expect(ethers.utils.arrayify(data).length).to.be.at.most(69)
+          // Check if data lelngth is less than 4
+          expect(ethers.utils.arrayify(dataUint8).length).to.be.at.most(3)
 
           // NOTE: typechain generates the wrong type for `bytes` type at this time
           // see https://github.com/ethereum-ts/TypeChain/issues/123
           // @ts-ignore
-          const tx = erc1155Contract.functions.safeTransferFrom(ownerAddress, receiverContract.address, id, amount, data)
+          const tx = erc1155Contract.functions.safeTransferFrom(ownerAddress, receiverContract.address, id, amount, dataUint8)
           await expect(tx).to.be.fulfilled
         })
 
