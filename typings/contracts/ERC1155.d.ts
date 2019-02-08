@@ -20,26 +20,6 @@ export class ERC1155 extends Contract {
       _ids: (number | string | BigNumber)[]
     ): Promise<(BigNumber)[]>;
 
-    getIDBinIndex(
-      _id: number | string | BigNumber
-    ): Promise<{
-      bin: BigNumber;
-      index: BigNumber;
-      0: BigNumber;
-      1: BigNumber;
-    }>;
-
-    getValueInBin(
-      _binValue: number | string | BigNumber,
-      _index: number | string | BigNumber
-    ): Promise<BigNumber>;
-
-    writeValueInBin(
-      _binValue: number | string | BigNumber,
-      _index: number | string | BigNumber,
-      _value: number | string | BigNumber
-    ): Promise<BigNumber>;
-
     supportsInterface(_interfaceID: string): Promise<boolean>;
 
     safeTransferFrom(
