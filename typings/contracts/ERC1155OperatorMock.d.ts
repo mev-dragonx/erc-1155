@@ -13,7 +13,7 @@ export class ERC1155OperatorMock extends Contract {
       _from: string,
       _to: string,
       _id: number | string | BigNumber,
-      _value: number | string | BigNumber,
+      _amount: number | string | BigNumber,
       _data: (string)[],
       overrides?: TransactionOverrides
     ): Promise<ContractTransaction>;
@@ -23,7 +23,39 @@ export class ERC1155OperatorMock extends Contract {
       _from: string,
       _to: string,
       _ids: (number | string | BigNumber)[],
-      _values: (number | string | BigNumber)[],
+      _amounts: (number | string | BigNumber)[],
+      _data: (string)[],
+      overrides?: TransactionOverrides
+    ): Promise<ContractTransaction>;
+
+    metaSafeTransferFrom(
+      _tokenAddress: string,
+      _from: string,
+      _to: string,
+      _id: number | string | BigNumber,
+      _amount: number | string | BigNumber,
+      _isGasFee: boolean,
+      _data: (string)[],
+      overrides?: TransactionOverrides
+    ): Promise<ContractTransaction>;
+
+    metaSafeBatchTransferFrom(
+      _tokenAddress: string,
+      _from: string,
+      _to: string,
+      _ids: (number | string | BigNumber)[],
+      _amounts: (number | string | BigNumber)[],
+      _isGasFee: boolean,
+      _data: (string)[],
+      overrides?: TransactionOverrides
+    ): Promise<ContractTransaction>;
+
+    metaSetApprovalForAll(
+      _tokenAddress: string,
+      _owner: string,
+      _operator: string,
+      _approved: boolean,
+      _isGasFee: boolean,
       _data: (string)[],
       overrides?: TransactionOverrides
     ): Promise<ContractTransaction>;

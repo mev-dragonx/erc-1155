@@ -8,8 +8,12 @@ import { TransactionOverrides } from ".";
 
 export class Ownable extends Contract {
   functions: {
-    owner(): Promise<string>;
-    isOwner(): Promise<boolean>;
+    transferOwnership(
+      _newOwner: string,
+      overrides?: TransactionOverrides
+    ): Promise<ContractTransaction>;
+
+    getOwner(): Promise<string>;
   };
   filters: {
     OwnershipTransferred(
