@@ -10,6 +10,7 @@ export class SignatureValidator extends Contract {
   functions: {
     isValidSignature(
       _signerAddress: string,
+      _hash: string,
       _data: (string)[],
       _sig: (string)[]
     ): Promise<boolean>;
