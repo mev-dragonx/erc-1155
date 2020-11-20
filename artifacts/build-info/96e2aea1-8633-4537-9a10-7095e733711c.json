@@ -1,5 +1,5 @@
 {
-  "id": "16404366-6add-4d61-b585-f07b79becd0a",
+  "id": "96e2aea1-8633-4537-9a10-7095e733711c",
   "_format": "hh-sol-build-info-1",
   "solcVersion": "0.7.4",
   "solcLongVersion": "0.7.4+commit.3f05b770",
@@ -13,7 +13,11 @@
     "settings": {
       "optimizer": {
         "enabled": true,
-        "runs": 10000
+        "runs": 100000,
+        "details": {
+          "yul": true,
+          "constantOptimizer": false
+        }
       },
       "outputSelection": {
         "*": {
