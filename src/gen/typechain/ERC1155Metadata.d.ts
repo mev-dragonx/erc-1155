@@ -20,16 +20,22 @@ import { TypedEventFilter, TypedEvent, TypedListener } from "./commons";
 
 interface ERC1155MetadataInterface extends ethers.utils.Interface {
   functions: {
+    "baseURI()": FunctionFragment;
+    "name()": FunctionFragment;
     "supportsInterface(bytes4)": FunctionFragment;
     "uri(uint256)": FunctionFragment;
   };
 
+  encodeFunctionData(functionFragment: "baseURI", values?: undefined): string;
+  encodeFunctionData(functionFragment: "name", values?: undefined): string;
   encodeFunctionData(
     functionFragment: "supportsInterface",
     values: [BytesLike]
   ): string;
   encodeFunctionData(functionFragment: "uri", values: [BigNumberish]): string;
 
+  decodeFunctionResult(functionFragment: "baseURI", data: BytesLike): Result;
+  decodeFunctionResult(functionFragment: "name", data: BytesLike): Result;
   decodeFunctionResult(
     functionFragment: "supportsInterface",
     data: BytesLike
@@ -87,6 +93,14 @@ export class ERC1155Metadata extends Contract {
   interface: ERC1155MetadataInterface;
 
   functions: {
+    baseURI(overrides?: CallOverrides): Promise<[string]>;
+
+    "baseURI()"(overrides?: CallOverrides): Promise<[string]>;
+
+    name(overrides?: CallOverrides): Promise<[string]>;
+
+    "name()"(overrides?: CallOverrides): Promise<[string]>;
+
     supportsInterface(
       _interfaceID: BytesLike,
       overrides?: CallOverrides
@@ -105,6 +119,14 @@ export class ERC1155Metadata extends Contract {
     ): Promise<[string]>;
   };
 
+  baseURI(overrides?: CallOverrides): Promise<string>;
+
+  "baseURI()"(overrides?: CallOverrides): Promise<string>;
+
+  name(overrides?: CallOverrides): Promise<string>;
+
+  "name()"(overrides?: CallOverrides): Promise<string>;
+
   supportsInterface(
     _interfaceID: BytesLike,
     overrides?: CallOverrides
@@ -120,6 +142,14 @@ export class ERC1155Metadata extends Contract {
   "uri(uint256)"(_id: BigNumberish, overrides?: CallOverrides): Promise<string>;
 
   callStatic: {
+    baseURI(overrides?: CallOverrides): Promise<string>;
+
+    "baseURI()"(overrides?: CallOverrides): Promise<string>;
+
+    name(overrides?: CallOverrides): Promise<string>;
+
+    "name()"(overrides?: CallOverrides): Promise<string>;
+
     supportsInterface(
       _interfaceID: BytesLike,
       overrides?: CallOverrides
@@ -146,6 +176,14 @@ export class ERC1155Metadata extends Contract {
   };
 
   estimateGas: {
+    baseURI(overrides?: CallOverrides): Promise<BigNumber>;
+
+    "baseURI()"(overrides?: CallOverrides): Promise<BigNumber>;
+
+    name(overrides?: CallOverrides): Promise<BigNumber>;
+
+    "name()"(overrides?: CallOverrides): Promise<BigNumber>;
+
     supportsInterface(
       _interfaceID: BytesLike,
       overrides?: CallOverrides
@@ -165,6 +203,14 @@ export class ERC1155Metadata extends Contract {
   };
 
   populateTransaction: {
+    baseURI(overrides?: CallOverrides): Promise<PopulatedTransaction>;
+
+    "baseURI()"(overrides?: CallOverrides): Promise<PopulatedTransaction>;
+
+    name(overrides?: CallOverrides): Promise<PopulatedTransaction>;
+
+    "name()"(overrides?: CallOverrides): Promise<PopulatedTransaction>;
+
     supportsInterface(
       _interfaceID: BytesLike,
       overrides?: CallOverrides
